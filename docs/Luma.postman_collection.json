@@ -1,0 +1,253 @@
+{
+  "info": {
+    "name": "Luma Editorial Studio",
+    "description": "Run in order against the local gateway. Outline and article generation make paid Anthropic requests. Draft IDs and edit payloads are captured automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "draft_id",
+      "value": ""
+    },
+    {
+      "key": "generation_body",
+      "value": "{}"
+    },
+    {
+      "key": "edit_body",
+      "value": "{}"
+    }
+  ],
+  "item": [
+    {
+      "name": "Gateway health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "AI service status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/status"
+      }
+    },
+    {
+      "name": "Create outline (paid AI call)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const p = pm.response.json();",
+              "if (p.success && p.data && p.data.id) {",
+              " const d = p.data; pm.collectionVariables.set('draft_id', d.id);",
+              " pm.collectionVariables.set('generation_body', JSON.stringify({brief:d.brief,title:d.title,outline:d.outline}));",
+              " pm.collectionVariables.set('edit_body', JSON.stringify({brief:d.brief,title:d.title,outline:d.outline,article:d.article,seo_title:d.seo_title,meta_description:d.meta_description}));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/blogs/outline",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"topic\": \"Practical ways to build a daily reading habit\",\n  \"keyword\": \"daily reading habit\",\n  \"audience\": \"Busy adults\",\n  \"tone\": \"Friendly\",\n  \"style\": \"Step-by-step guide\",\n  \"target_words\": 300\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Generate article and metadata (paid AI calls)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const p = pm.response.json();",
+              "if (p.success && p.data && p.data.id) {",
+              " const d = p.data; pm.collectionVariables.set('draft_id', d.id);",
+              " pm.collectionVariables.set('generation_body', JSON.stringify({brief:d.brief,title:d.title,outline:d.outline}));",
+              " pm.collectionVariables.set('edit_body', JSON.stringify({brief:d.brief,title:d.title,outline:d.outline,article:d.article,seo_title:d.seo_title,meta_description:d.meta_description}));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/blogs/{{draft_id}}/generate",
+        "body": {
+          "mode": "raw",
+          "raw": "{{generation_body}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List drafts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/blogs"
+      }
+    },
+    {
+      "name": "Reopen draft",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const p = pm.response.json();",
+              "if (p.success && p.data && p.data.id) {",
+              " const d = p.data; pm.collectionVariables.set('draft_id', d.id);",
+              " pm.collectionVariables.set('generation_body', JSON.stringify({brief:d.brief,title:d.title,outline:d.outline}));",
+              " pm.collectionVariables.set('edit_body', JSON.stringify({brief:d.brief,title:d.title,outline:d.outline,article:d.article,seo_title:d.seo_title,meta_description:d.meta_description}));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/blogs/{{draft_id}}"
+      }
+    },
+    {
+      "name": "Save draft",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/blogs/{{draft_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{{edit_body}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Reject invalid brief",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/blogs/outline",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"topic\":\" \",\"keyword\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
